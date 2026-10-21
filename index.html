@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta name="theme-color" content="#07080d" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>1st Ave House · Shared Bills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#06070c; --ink:#f5f6fb; --muted:#9aa0b8; --faint:#61678a;
+    --line:rgba(255,255,255,.08); --glass:rgba(255,255,255,.045);
+    --austen:#a78bfa; --brent:#fb923c; --jake:#2dd4bf;
+    --good:#34d399; --warn:#fbbf24;
+    --r:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);
+       min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent}
+
+  /* ambient background: static radial gradients, no blur filter, no animation (cheap to paint) */
+  .aurora{position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background:
+      radial-gradient(60vmax 60vmax at 8% 0%, rgba(109,40,217,.42), transparent 60%),
+      radial-gradient(50vmax 50vmax at 100% 22%, rgba(14,116,144,.36), transparent 60%),
+      radial-gradient(46vmax 46vmax at 40% 85%, rgba(190,24,93,.26), transparent 60%);
+    transform:translateZ(0)}
+  .aurora span{display:none}
+  .grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;transform:translateZ(0);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .vignette{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,transparent 35%,rgba(0,0,0,.7) 100%)}
+
+  .wrap{max-width:760px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(56px + env(safe-area-inset-bottom))}
+
+  /* nav */
+  nav.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px}
+  .logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;
+        background:conic-gradient(from 200deg,var(--austen),var(--jake),var(--brent),var(--austen));box-shadow:0 8px 26px -8px rgba(167,139,250,.75)}
+  .logo svg{width:18px;height:18px}
+  .stamp{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--muted);padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--glass);white-space:nowrap}
+  .stamp i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--good);margin-right:7px;animation:pulse 2.2s 3}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+
+  /* hero */
+  .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:600}
+  h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(44px,12vw,84px);line-height:.95;letter-spacing:-.03em;margin:10px 0 14px}
+  h1 em{font-style:italic;background:linear-gradient(100deg,var(--austen) 10%,var(--jake) 55%,var(--brent) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+  .lede{color:var(--muted);font-size:15px;line-height:1.55;max-width:520px}
+
+  /* switcher */
+  .tabs{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:30;display:flex;gap:4px;margin:26px 0 18px;
+        padding:4px;border-radius:999px;background:rgba(12,13,20,.72);border:1px solid var(--line);background:rgba(12,13,20,.88);
+        box-shadow:0 12px 40px -12px rgba(0,0,0,.8)}
+  .tabs button{all:unset;flex:1;text-align:center;cursor:pointer;padding:11px 8px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);transition:.25s;display:flex;align-items:center;justify-content:center;gap:7px}
+  .tabs button.on{background:rgba(255,255,255,.11);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+
+  /* summary card */
+  .card{position:relative;border-radius:var(--r);background:var(--glass);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .summary{padding:22px 20px 20px;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border-color:rgba(255,255,255,.12)}
+  .summary::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+           background:linear-gradient(140deg,rgba(167,139,250,.75),transparent 35%,transparent 65%,rgba(45,212,191,.6));
+           -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+  .summary .label{color:var(--muted);font-size:13px;font-weight:500}
+  .summary .num{font-family:"Instrument Serif",serif;font-size:clamp(60px,17vw,88px);line-height:1;margin:8px 0 4px;letter-spacing:-.02em}
+  .summary .num small{font-size:.45em;color:var(--muted);vertical-align:.95em;margin-right:2px}
+  .summary .sub{font-size:13.5px;color:var(--muted)}
+  .people{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .pchip{border-radius:16px;padding:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);transition:opacity .3s,filter .3s}
+  .pchip .n{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+  .pchip .v{font-family:"Instrument Serif",serif;font-size:32px;line-height:1.1;margin-top:8px}
+  .pchip .s{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .bar{height:5px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
+  .bar div{height:100%;border-radius:9px;width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+
+  /* section heads */
+  section{margin-top:44px}
+  h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(34px,9vw,48px);letter-spacing:-.02em;line-height:1}
+  h2 em{font-style:italic;color:var(--muted)}
+  .shead p{color:var(--muted);font-size:14px;line-height:1.55;margin-top:8px}
+  .shead{margin-bottom:16px}
+
+  /* how it splits */
+  .splits{padding:18px}
+  .splitrow{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center;padding:12px 2px}
+  .splitrow + .splitrow{border-top:1px solid rgba(255,255,255,.06)}
+  .splitrow .who{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px}
+  .splitrow .k{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.12em;font-weight:600;text-align:right}
+  .splitrow .a{font-family:"JetBrains Mono",monospace;font-size:13.5px;text-align:right}
+  .splitrow.head{padding-top:0;padding-bottom:6px}
+  .splitrow.head + .splitrow{border-top:0}
+  .stack{display:flex;gap:4px;height:10px;margin:4px 0 14px;border-radius:99px;overflow:hidden}
+  .stack div{height:100%;transition:flex-grow 1.2s cubic-bezier(.2,.8,.2,1)}
+  .avatar{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#0b0b10;flex:none}
+
+  /* month cards */
+  .month{padding:18px 16px 16px;margin-bottom:14px;overflow:hidden}
+  .month.current{border-color:rgba(251,191,36,.28);background:linear-gradient(170deg,rgba(251,191,36,.07),rgba(255,255,255,.03) 45%)}
+  .mhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .mname{font-family:"Instrument Serif",serif;font-size:34px;line-height:1}
+  .mname small{display:block;font-family:Inter;font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:0}
+  .status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;white-space:nowrap;flex:none}
+  .status.ok{color:var(--good);background:rgba(52,211,153,.11);border:1px solid rgba(52,211,153,.25)}
+  .status.due{color:var(--warn);background:rgba(251,191,36,.11);border:1px solid rgba(251,191,36,.28)}
+  .status svg{width:12px;height:12px}
+  .charges{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+  .charge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+  .charge b{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:12px}
+  .charge .ic{font-size:13px}
+  .pblock{margin-top:12px;padding:14px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);transition:opacity .3s}
+  .ptop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .ptop .who{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
+  .ptop .tot{font-size:12px;color:var(--muted);text-align:right}
+  .ptop .tot b{display:block;font-size:15px;color:var(--ink);font-family:"JetBrains Mono",monospace;font-weight:500}
+  .ptop .tot.owe b{color:var(--warn)}
+  .line{display:grid;grid-template-columns:22px 1fr auto;column-gap:10px;align-items:center;padding:9px 0;font-size:14px}
+  .line + .line{border-top:1px dashed rgba(255,255,255,.07)}
+  .line .ic{font-size:14px;text-align:center}
+  .line .what small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .line .right{text-align:right}
+  .line .amt{font-family:"JetBrains Mono",monospace;font-size:13.5px}
+  .tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;margin-top:3px}
+  .tag.ok{color:var(--good)} .tag.due{color:var(--warn)}
+  .tag svg{width:11px;height:11px}
+
+  /* upcoming + pay */
+  .up{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:10px;border-style:dashed}
+  .up .bico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:17px;flex:none}
+  .up .t{flex:1;font-size:14px;font-weight:600}
+  .up .t small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+  .up .amt{font-family:"JetBrains Mono",monospace;font-size:13.5px}
+  .pay{padding:22px 18px}
+  .pay p{color:var(--muted);line-height:1.55;margin-top:10px;font-size:14px}
+  .payrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-top:10px;transition:opacity .3s}
+  .payrow .n{display:flex;align-items:center;gap:10px;font-weight:700}
+  .payrow .memo{font-size:11px;color:var(--muted);font-family:"JetBrains Mono",monospace;margin-top:3px;font-weight:500}
+  .payrow .a{font-family:"Instrument Serif",serif;font-size:30px}
+  .disclaimer{max-width:520px;margin:0 auto 18px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font-size:12.5px;line-height:1.6;text-align:left}
+  footer{margin-top:44px;text-align:center;color:var(--faint);font-size:11.5px;line-height:1.7}
+
+  /* focus: hide the other roommate */
+  body[data-focus="brent"] [data-p="jake"], body[data-focus="jake"] [data-p="brent"]{display:none}
+  body[data-focus="brent"] .people, body[data-focus="jake"] .people{grid-template-columns:1fr}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+  .rv.in{opacity:1;transform:none}
+
+  @media (min-width:700px){
+    .wrap{padding-top:40px}
+    nav.top{margin-bottom:48px}
+    .month{padding:22px 22px 20px}
+    .pblocks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .pblocks .pblock{margin-top:12px}
+    body[data-focus="brent"] .pblocks, body[data-focus="jake"] .pblocks{grid-template-columns:1fr}
+  }
+  @media (max-width:360px){
+    .people{grid-template-columns:1fr}
+    .pchip .v{font-size:28px}
+    .mname{font-size:30px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body data-focus="all">
+<div class="aurora"><span></span><span></span><span></span></div>
+<div class="grain"></div><div class="vignette"></div>
+
+<div class="wrap">
+  <nav class="top">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0b10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg></div>
+      <div>1st Ave House</div>
+    </div>
+    <div class="stamp"><i></i>Updated <span id="updated"></span></div>
+  </nav>
+
+  <header class="rv">
+    <div class="eyebrow">Shared bills · since move-in, July 2026</div>
+    <h1>Who owes <em>what,</em><br/>month by month.</h1>
+    <p class="lede">Austen pays the rent and utilities up front. Each month you pay back your share. Here's every charge, split per month.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="on" data-f="all">Everyone</button>
+    <button data-f="brent"><span class="dot" style="background:var(--brent)"></span>Brent</button>
+    <button data-f="jake"><span class="dot" style="background:var(--jake)"></span>Jake</button>
+  </div>
+
+  <div class="card summary rv">
+    <div class="label" id="sumLabel">Still owed to Austen</div>
+    <div class="num"><small>$</small><span id="sumNum">0.00</span></div>
+    <div class="sub" id="sumSub"></div>
+    <div class="people" id="people"></div>
+  </div>
+
+  <section>
+    <div class="shead rv">
+      <h2>Your share <em>· every month</em></h2>
+      <p>Rent is a fixed split. Utilities are split three ways, equally, whenever a bill comes in.</p>
+    </div>
+    <div class="card splits rv" id="splits"></div>
+  </section>
+
+  <section>
+    <div class="shead rv">
+      <h2>Month <em>by month</em></h2>
+      <p>Newest first. Each month shows what was charged and what each of you paid back.</p>
+    </div>
+    <div id="months"></div>
+  </section>
+
+  <section>
+    <div class="shead rv">
+      <h2>Coming <em>up</em></h2>
+      <p>Bills we know are coming. Gas and internet are monthly. Electric, water, sewer and garbage come together on one City of Seattle bill every two months, so there's no city bill in November.</p>
+    </div>
+    <div id="upcoming"></div>
+  </section>
+
+  <section>
+    <div class="card pay rv">
+      <div class="eyebrow">Settle up</div>
+      <h2 style="margin-top:8px">Pay <em style="color:var(--ink)">Austen</em> back</h2>
+      <p>Venmo or Zelle the amount below and add the memo so it's easy to match. This page is updated when your payment lands.</p>
+      <div id="paybox"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="disclaimer">These numbers are put together from bank records and may contain mistakes or miss a recent payment. If something looks off, or you paid and it isn't showing, just text Austen and he'll fix it.</div>
+    Rent &amp; utilities only. Utility shares are ⅓ of each bill, rounded to the cent.<br/>Made with care for the house 🏡
+  </footer>
+</div>
+
+<script>
+const UPDATED = "Oct 21, 2026";
+const P = {
+  austen:{name:"Austen", hex:"#a78bfa"},
+  brent:{name:"Brent", hex:"#fb923c"},
+  jake: {name:"Jake",  hex:"#2dd4bf"}
+};
+const RENT_TOTAL = 6365, PET_RENT = 50;
+const RENT = { austen:2350, brent:2450, jake:1565 };
+const RENT_NOTE = { brent:"$2,400 + $50 pet rent", austen:"$2,400 − $50 (pet rent offset)" };
+const KIND = {
+  rent:{ic:"🏠", name:"Rent"},
+  net: {ic:"📡", name:"Internet", co:"Quantum Fiber", bg:"rgba(96,165,250,.14)"},
+  gas: {ic:"🔥", name:"Gas", co:"Puget Sound Energy", bg:"rgba(251,146,60,.14)"},
+  city:{ic:"⚡", name:"Electric, water & garbage", co:"City of Seattle · billed every 2 months", bg:"rgba(250,204,21,.14)"}
+};
+/* Each month: rent status per person + utility bills Austen paid that month. paid = date roommate paid their share. */
+const MONTHS = [
+  { key:"oct", name:"October", year:2026, current:true,
+    rent:{ brent:"Oct 15", jake:"Oct 1" },
+    bills:[ {kind:"city", amt:244.93, on:"Oct 15", paid:{}} ] },
+  { key:"sep", name:"September", year:2026,
+    rent:{ brent:"Sep 17", jake:"Aug 31" },
+    bills:[ {kind:"gas", amt:60.29, on:"Sep 18", paid:{}},
+            {kind:"net", amt:70.00, on:"Sep 30", paid:{brent:"Oct 3"}} ] },
+  { key:"aug", name:"August", year:2026,
+    rent:{ brent:"Aug 26", jake:"Jul 31" },
+    bills:[ {kind:"gas",  amt:56.27,  on:"Aug 18", paid:{brent:"Aug 26"}},
+            {kind:"city", amt:142.51, on:"Aug 18", paid:{brent:"Aug 26"}},
+            {kind:"net",  amt:70.00,  on:"Aug 31", paid:{brent:"Sep 1"}} ] },
+  { key:"jul", name:"July", year:2026, movein:true,
+    rent:{ brent:"move-in", jake:"move-in" },
+    bills:[ {kind:"net", amt:70.00, on:"Jul 31", paid:{brent:"Aug 26", jake:"Sep 2"}} ] }
+];
+const UPCOMING = [
+  {kind:"gas", what:"Gas · September bill", when:"auto-pays late October", amt:"~$60"},
+  {kind:"net", what:"Internet · October", when:"charges around Oct 30", amt:"$70.00"},
+  {kind:"city", what:"Electric, water, sewer & garbage · Oct–Nov", when:"next 2-month bill, mid-December", amt:"~$245"}
+];
+
+/* ---------- helpers ---------- */
+const $ = s=>document.querySelector(s);
+const r2 = n=>Math.round(n*100)/100;
+const share = a=>r2(a/3);
+const money = (n,d=2)=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const av = (p,s=30)=>`<div class="avatar" style="width:${s}px;height:${s}px;background:${P[p].hex}">${P[p].name[0]}</div>`;
+
+function monthFor(m,p){
+  const utils = m.bills.map(b=>({...b, s:share(b.amt), when:b.paid[p]}));
+  const owe = r2(utils.filter(u=>!u.when).reduce((a,u)=>a+u.s,0));
+  const utilShare = r2(utils.reduce((a,u)=>a+u.s,0));
+  return {utils, owe, utilShare, total:r2(RENT[p]+utilShare)};
+}
+const owedTotal = p=>r2(MONTHS.reduce((a,m)=>a+monthFor(m,p).owe,0));
+const utilAll   = p=>r2(MONTHS.reduce((a,m)=>a+monthFor(m,p).utilShare,0));
+
+$("#updated").textContent = UPDATED;
+
+/* ---------- summary ---------- */
+$("#people").innerHTML = ["brent","jake"].map(p=>{
+  const o=owedTotal(p), all=utilAll(p), pct=all?(all-o)/all*100:100;
+  return `<div class="pchip" data-p="${p}">
+    <div class="n">${av(p,24)}${P[p].name}</div>
+    <div class="v">${money(o)}</div>
+    <div class="s">utilities owed · rent all paid ✓</div>
+    <div class="bar"><div style="background:${P[p].hex}" data-w="${pct}"></div></div>
+    <div class="s" style="margin-top:6px">${Math.round(pct)}% of utilities paid back</div>
+  </div>`;
+}).join("");
+
+function renderSummary(){
+  const f=document.body.dataset.focus;
+  const amt = f==="all" ? r2(owedTotal("brent")+owedTotal("jake")) : owedTotal(f);
+  $("#sumLabel").textContent = f==="all" ? "Still owed to Austen" : `${P[f].name}, you owe Austen`;
+  $("#sumSub").textContent = f==="all" ? "Utilities only. Everyone's rent is paid through October." : "Utilities only. Your rent is paid through October.";
+  countUp($("#sumNum"), amt);
+}
+
+/* ---------- share table ---------- */
+$("#splits").innerHTML =
+  `<div class="stack">${["austen","brent","jake"].map(p=>`<div style="flex:${RENT[p]} 1 0;background:${P[p].hex}"></div>`).join("")}</div>
+   <div class="splitrow head"><div></div><div class="k">Rent</div><div class="k">Utilities</div></div>` +
+  ["brent","jake","austen"].map(p=>`<div class="splitrow" data-p="${p}">
+     <div class="who">${av(p)}<div>${P[p].name}${RENT_NOTE[p]?`<div style="font-size:11.5px;color:var(--muted);font-weight:500">${RENT_NOTE[p]}</div>`:""}</div></div>
+     <div class="a">${money(RENT[p],0)}</div><div class="a">⅓</div></div>`).join("") +
+  `<div class="splitrow"><div class="who" style="color:var(--muted);font-weight:500;font-size:13px">Total rent to landlord</div><div class="a">${money(RENT_TOTAL,0)}</div><div class="a" style="color:var(--muted)">—</div></div>`;
+
+/* ---------- month cards ---------- */
+$("#months").innerHTML = MONTHS.map(m=>{
+  const due = r2(["brent","jake"].reduce((a,p)=>a+monthFor(m,p).owe,0));
+  const charges = [`<span class="charge"><span class="ic">${KIND.rent.ic}</span>Rent <b>${money(RENT_TOTAL,0)}</b></span>`]
+    .concat(m.bills.map(b=>`<span class="charge"><span class="ic">${KIND[b.kind].ic}</span>${KIND[b.kind].name} <b>${money(b.amt)}</b></span>`)).join("");
+  const blocks = ["brent","jake"].map(p=>{
+    const x=monthFor(m,p);
+    const rentLine = m.movein
+      ? `<div class="line"><div class="ic">🏠</div><div class="what">Rent<small>Covered by move-in payment in June</small></div>
+           <div class="right"><div class="amt">${money(RENT[p],0)}</div><div class="tag ok">${CHECK} Paid</div></div></div>`
+      : `<div class="line"><div class="ic">🏠</div><div class="what">Rent<small>${RENT_NOTE[p]||"Monthly share"}</small></div>
+           <div class="right"><div class="amt">${money(RENT[p],0)}</div><div class="tag ok">${CHECK} Paid ${m.rent[p]}</div></div></div>`;
+    const utilLines = x.utils.map(u=>`<div class="line"><div class="ic">${KIND[u.kind].ic}</div>
+        <div class="what">${KIND[u.kind].name}<small>⅓ of ${money(u.amt)} · billed ${u.on}</small></div>
+        <div class="right"><div class="amt">${money(u.s)}</div>${u.when?`<div class="tag ok">${CHECK} Paid ${u.when}</div>`:`<div class="tag due">${CLOCK} Due</div>`}</div></div>`).join("");
+    return `<div class="pblock" data-p="${p}">
+      <div class="ptop"><div class="who">${av(p,26)}${P[p].name}</div>
+        <div class="tot ${x.owe>0?"owe":""}">${x.owe>0?"Still owes":"All paid"}<b>${x.owe>0?money(x.owe):"✓ "+money(x.total)}</b></div></div>
+      ${rentLine}${utilLines}</div>`;
+  }).join("");
+  return `<article class="card month rv ${m.current?"current":""}">
+    <div class="mhead"><div class="mname">${m.name}<small>${m.current?"This month · ":""}${m.year}${m.movein?" · move-in month":""}</small></div>
+      <span class="status ${due>0?"due":"ok"}" data-due="${due}" data-m="${m.key}"></span></div>
+    <div class="charges">${charges}</div>
+    <div class="pblocks">${blocks}</div>
+  </article>`;
+}).join("");
+
+function renderStatuses(){
+  const f=document.body.dataset.focus;
+  document.querySelectorAll(".status[data-m]").forEach(el=>{
+    const m=MONTHS.find(x=>x.key===el.dataset.m);
+    const due = f==="all" ? r2(["brent","jake"].reduce((a,p)=>a+monthFor(m,p).owe,0)) : monthFor(m,f).owe;
+    el.className = "status "+(due>0?"due":"ok");
+    el.innerHTML = due>0 ? `${CLOCK} ${money(due)} due` : `${CHECK} Settled`;
+  });
+}
+
+/* ---------- upcoming ---------- */
+$("#upcoming").innerHTML = UPCOMING.map(u=>`<div class="card up rv"><div class="bico" style="background:${KIND[u.kind].bg}">${KIND[u.kind].ic}</div>
+  <div class="t">${u.what}<small>${KIND[u.kind].co} · ${u.when}</small></div><div class="amt">${u.amt}</div></div>`).join("");
+
+/* ---------- pay ---------- */
+$("#paybox").innerHTML = ["brent","jake"].map(p=>{
+  const o=owedTotal(p);
+  return `<div class="payrow" data-p="${p}"><div class="n">${av(p,34)}<div>${P[p].name}<div class="memo">memo: Utilities thru Oct 🏡</div></div></div>
+    <div class="a">${o>0?money(o):"✓"}</div></div>`;
+}).join("");
+
+/* ---------- focus switcher (also ?p=brent / ?p=jake) ---------- */
+function setFocus(f, push){
+  document.body.dataset.focus=f;
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.f===f));
+  if(push){ const u=new URL(location.href); f==="all"?u.searchParams.delete("p"):u.searchParams.set("p",f); history.replaceState(null,"",u); }
+  renderSummary(); renderStatuses();
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>setFocus(b.dataset.f,true)));
+
+/* ---------- animation ---------- */
+let countRaf;
+function countUp(el,end){
+  cancelAnimationFrame(countRaf);
+  const start=parseFloat(el.textContent.replace(/,/g,""))||0, t0=performance.now(), dur=1100;
+  (function step(t){
+    const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,4), v=start+(end-start)*e;
+    el.textContent=v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+    if(k<1) countRaf=requestAnimationFrame(step);
+  })(t0);
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.08});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+setTimeout(()=>document.querySelectorAll(".rv").forEach(el=>el.classList.add("in")),1800);
+
+const qp=new URLSearchParams(location.search).get("p");
+setFocus(qp==="brent"||qp==="jake"?qp:"all", false);
+setTimeout(()=>document.querySelectorAll(".bar div").forEach(d=>d.style.width=d.dataset.w+"%"),300);
+</script>
+</body>
+</html>
