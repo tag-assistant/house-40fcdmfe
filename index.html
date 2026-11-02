@@ -241,7 +241,7 @@
 </div>
 
 <script>
-const UPDATED = "Oct 21, 2026";
+const UPDATED = "Nov 2, 2026";
 const P = {
   austen:{name:"Austen", hex:"#a78bfa"},
   brent:{name:"Brent", hex:"#fb923c"},
@@ -260,7 +260,9 @@ const KIND = {
 const MONTHS = [
   { key:"oct", name:"October", year:2026, current:true,
     rent:{ brent:"Oct 15", jake:"Oct 1" },
-    bills:[ {kind:"city", amt:244.93, on:"Oct 15", paid:{}} ] },
+    bills:[ {kind:"city", amt:244.93, on:"Oct 15", paid:{}},
+            {kind:"gas",  amt:62.10,  on:"Oct 20", paid:{}},
+            {kind:"net",  amt:70.00,  on:"Oct 30", paid:{jake:"Oct 30"}} ] },
   { key:"sep", name:"September", year:2026,
     rent:{ brent:"Sep 17", jake:"Aug 31" },
     bills:[ {kind:"gas", amt:60.29, on:"Sep 18", paid:{}},
@@ -275,8 +277,8 @@ const MONTHS = [
     bills:[ {kind:"net", amt:70.00, on:"Jul 31", paid:{brent:"Aug 26", jake:"Sep 2"}} ] }
 ];
 const UPCOMING = [
-  {kind:"gas", what:"Gas · September bill", when:"auto-pays late October", amt:"~$60"},
-  {kind:"net", what:"Internet · October", when:"charges around Oct 30", amt:"$70.00"},
+  {kind:"gas", what:"Gas · October bill", when:"auto-pays ~Nov 18–20", amt:"~$62"},
+  {kind:"net", what:"Internet · November", when:"charges around Nov 30", amt:"$70.00"},
   {kind:"city", what:"Electric, water, sewer & garbage · Oct–Nov", when:"next 2-month bill, mid-December", amt:"~$245"}
 ];
 
