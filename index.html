@@ -241,45 +241,49 @@
 </div>
 
 <script>
-const UPDATED = "Nov 2, 2026";
+const UPDATED = "Dec 11, 2026";
 const P = {
   austen:{name:"Austen", hex:"#a78bfa"},
   brent:{name:"Brent", hex:"#fb923c"},
-  jake: {name:"Jake",  hex:"#2dd4bf"}
+  jake:{name:"Jake", hex:"#2dd4bf"}
 };
-const RENT_TOTAL = 6365, PET_RENT = 50;
-const RENT = { austen:2350, brent:2450, jake:1565 };
-const RENT_NOTE = { brent:"$2,400 + $50 pet rent", austen:"$2,400 − $50 (pet rent offset)" };
+const RENT_TOTAL = 6365;
+const RENT = { brent:2450, jake:1565, austen:2350 };
+const RENT_NOTE = { brent:"$2,400 + $50 pet", jake:"", austen:"" };
 const KIND = {
-  rent:{ic:"🏠", name:"Rent"},
-  net: {ic:"📡", name:"Internet", co:"Quantum Fiber", bg:"rgba(96,165,250,.14)"},
-  gas: {ic:"🔥", name:"Gas", co:"Puget Sound Energy", bg:"rgba(251,146,60,.14)"},
-  city:{ic:"⚡", name:"Electric, water & garbage", co:"City of Seattle · billed every 2 months", bg:"rgba(250,204,21,.14)"}
+  rent:{ic:"🏠", name:"Rent",                               co:"Constance Buhl · Venmo", bg:"rgba(167,139,250,.15)"},
+  net: {ic:"🌐", name:"Internet",                           co:"Quantum Fiber",          bg:"rgba(56,189,248,.15)"},
+  gas: {ic:"🔥", name:"Gas",                                co:"Puget Sound Energy",     bg:"rgba(251,146,60,.15)"},
+  city:{ic:"⚡", name:"Electric, water, sewer & garbage",   co:"City of Seattle (2-mo)", bg:"rgba(250,204,21,.14)"}
 };
 /* Each month: rent status per person + utility bills Austen paid that month. paid = date roommate paid their share. */
 const MONTHS = [
-  { key:"oct", name:"October", year:2026, current:true,
+  { key:"nov", name:"November", year:2026, current:true,
+    rent:{ brent:"Nov 20", jake:"Nov 1" },
+    bills:[ {kind:"gas", amt:80.18, on:"Nov 19", paid:{}},
+            {kind:"net", amt:70.00, on:"Nov 30", paid:{brent:"Nov 29", jake:"Nov 29"}} ] },
+  { key:"oct", name:"October", year:2026,
     rent:{ brent:"Oct 15", jake:"Oct 1" },
     bills:[ {kind:"city", amt:244.93, on:"Oct 15", paid:{}},
             {kind:"gas",  amt:62.10,  on:"Oct 20", paid:{}},
-            {kind:"net",  amt:70.00,  on:"Oct 30", paid:{jake:"Oct 30"}} ] },
+            {kind:"net",  amt:70.00,  on:"Oct 30", paid:{jake:"Oct 30", brent:"Nov 13"}} ] },
   { key:"sep", name:"September", year:2026,
     rent:{ brent:"Sep 17", jake:"Aug 31" },
     bills:[ {kind:"gas", amt:60.29, on:"Sep 18", paid:{}},
-            {kind:"net", amt:70.00, on:"Sep 30", paid:{brent:"Oct 3"}} ] },
+            {kind:"net", amt:70.00, on:"Sep 29", paid:{brent:"Oct 15"}} ] },
   { key:"aug", name:"August", year:2026,
-    rent:{ brent:"Aug 26", jake:"Jul 31" },
-    bills:[ {kind:"gas",  amt:56.27,  on:"Aug 18", paid:{brent:"Aug 26"}},
-            {kind:"city", amt:142.51, on:"Aug 18", paid:{brent:"Aug 26"}},
-            {kind:"net",  amt:70.00,  on:"Aug 31", paid:{brent:"Sep 1"}} ] },
+    rent:{ brent:"Aug 18", jake:"Aug 5" },
+    bills:[ {kind:"gas",  amt:56.27,  on:"Aug 19", paid:{brent:"Aug 26"}},
+            {kind:"city", amt:142.51, on:"Aug 21", paid:{brent:"Aug 26"}},
+            {kind:"net",  amt:70.00,  on:"Aug 29", paid:{brent:"Sep 17"}} ] },
   { key:"jul", name:"July", year:2026, movein:true,
-    rent:{ brent:"move-in", jake:"move-in" },
+    rent:{ brent:"Jun 24 (move-in)", jake:"Jun 15 (move-in)" },
     bills:[ {kind:"net", amt:70.00, on:"Jul 31", paid:{brent:"Aug 26", jake:"Sep 2"}} ] }
 ];
 const UPCOMING = [
-  {kind:"gas", what:"Gas · October bill", when:"auto-pays ~Nov 18–20", amt:"~$62"},
-  {kind:"net", what:"Internet · November", when:"charges around Nov 30", amt:"$70.00"},
-  {kind:"city", what:"Electric, water, sewer & garbage · Oct–Nov", when:"next 2-month bill, mid-December", amt:"~$245"}
+  {kind:"city", what:"Electric, water, sewer & garbage · Oct–Nov", when:"auto-pays Dec 16 ($82.86 each)", amt:"$248.59"},
+  {kind:"gas",  what:"Gas · November–December bill",               when:"auto-pays Dec 17 ($43.85 each)", amt:"$131.54"},
+  {kind:"net",  what:"Internet · December",                        when:"charges around Dec 30 ($23.33 each)", amt:"$70.00"}
 ];
 
 /* ---------- helpers ---------- */
@@ -318,7 +322,7 @@ function renderSummary(){
   const f=document.body.dataset.focus;
   const amt = f==="all" ? r2(owedTotal("brent")+owedTotal("jake")) : owedTotal(f);
   $("#sumLabel").textContent = f==="all" ? "Still owed to Austen" : `${P[f].name}, you owe Austen`;
-  $("#sumSub").textContent = f==="all" ? "Utilities only. Everyone's rent is paid through October." : "Utilities only. Your rent is paid through October.";
+  $("#sumSub").textContent = f==="all" ? "Utilities only. Everyone's rent is paid through November." : "Utilities only. Your rent is paid through November.";
   countUp($("#sumNum"), amt);
 }
 
@@ -342,7 +346,7 @@ $("#months").innerHTML = MONTHS.map(m=>{
       ? `<div class="line"><div class="ic">🏠</div><div class="what">Rent<small>Covered by move-in payment in June</small></div>
            <div class="right"><div class="amt">${money(RENT[p],0)}</div><div class="tag ok">${CHECK} Paid</div></div></div>`
       : `<div class="line"><div class="ic">🏠</div><div class="what">Rent<small>${RENT_NOTE[p]||"Monthly share"}</small></div>
-           <div class="right"><div class="amt">${money(RENT[p],0)}</div><div class="tag ok">${CHECK} Paid ${m.rent[p]}</div></div></div>`;
+           <div class="right"><div class="amt">${money(RENT[p],0)}</div>${m.rent[p]?`<div class="tag ok">${CHECK} Paid ${m.rent[p]}</div>`:`<div class="tag due">${CLOCK} Due</div>`}</div></div>`;
     const utilLines = x.utils.map(u=>`<div class="line"><div class="ic">${KIND[u.kind].ic}</div>
         <div class="what">${KIND[u.kind].name}<small>⅓ of ${money(u.amt)} · billed ${u.on}</small></div>
         <div class="right"><div class="amt">${money(u.s)}</div>${u.when?`<div class="tag ok">${CHECK} Paid ${u.when}</div>`:`<div class="tag due">${CLOCK} Due</div>`}</div></div>`).join("");
@@ -376,7 +380,7 @@ $("#upcoming").innerHTML = UPCOMING.map(u=>`<div class="card up rv"><div class="
 /* ---------- pay ---------- */
 $("#paybox").innerHTML = ["brent","jake"].map(p=>{
   const o=owedTotal(p);
-  return `<div class="payrow" data-p="${p}"><div class="n">${av(p,34)}<div>${P[p].name}<div class="memo">memo: Utilities thru Oct 🏡</div></div></div>
+  return `<div class="payrow" data-p="${p}"><div class="n">${av(p,34)}<div>${P[p].name}<div class="memo">memo: Utilities thru Nov 🏡</div></div></div>
     <div class="a">${o>0?money(o):"✓"}</div></div>`;
 }).join("");
 
