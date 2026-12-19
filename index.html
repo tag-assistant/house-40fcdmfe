@@ -241,7 +241,7 @@
 </div>
 
 <script>
-const UPDATED = "Dec 11, 2026";
+const UPDATED = "Dec 18, 2026";
 const P = {
   austen:{name:"Austen", hex:"#a78bfa"},
   brent:{name:"Brent", hex:"#fb923c"},
@@ -258,7 +258,11 @@ const KIND = {
 };
 /* Each month: rent status per person + utility bills Austen paid that month. paid = date roommate paid their share. */
 const MONTHS = [
-  { key:"nov", name:"November", year:2026, current:true,
+  { key:"dec", name:"December", year:2026, current:true, landlordPaid:"Dec 18",
+    rent:{ brent:"Dec 16", jake:"Dec 2" },
+    bills:[ {kind:"city", amt:248.59, on:"Dec 16", sourceStatus:"AutoPay approved; card posting pending", paid:{}},
+            {kind:"gas", amt:131.54, on:"Dec 17", sourceStatus:"Payment accepted by PSE", paid:{}} ] },
+  { key:"nov", name:"November", year:2026,
     rent:{ brent:"Nov 20", jake:"Nov 1" },
     bills:[ {kind:"gas", amt:80.18, on:"Nov 19", paid:{}},
             {kind:"net", amt:70.00, on:"Nov 30", paid:{brent:"Nov 29", jake:"Nov 29"}} ] },
@@ -281,9 +285,9 @@ const MONTHS = [
     bills:[ {kind:"net", amt:70.00, on:"Jul 31", paid:{brent:"Aug 26", jake:"Sep 2"}} ] }
 ];
 const UPCOMING = [
-  {kind:"city", what:"Electric, water, sewer & garbage · Oct–Nov", when:"auto-pays Dec 16 ($82.86 each)", amt:"$248.59"},
-  {kind:"gas",  what:"Gas · November–December bill",               when:"auto-pays Dec 17 ($43.85 each)", amt:"$131.54"},
-  {kind:"net",  what:"Internet · December",                        when:"charges around Dec 30 ($23.33 each)", amt:"$70.00"}
+  {kind:"net", what:"Internet · December", when:"expected around Dec 30 · not yet included", amt:"$70.00 est."},
+  {kind:"gas", what:"Next gas bill", when:"January · awaiting bill", amt:"TBD"},
+  {kind:"city", what:"Next city utility bill", when:"February · estimated billing cycle", amt:"TBD"}
 ];
 
 /* ---------- helpers ---------- */
@@ -303,6 +307,7 @@ function monthFor(m,p){
 }
 const owedTotal = p=>r2(MONTHS.reduce((a,m)=>a+monthFor(m,p).owe,0));
 const utilAll   = p=>r2(MONTHS.reduce((a,m)=>a+monthFor(m,p).utilShare,0));
+const latestMonth = MONTHS[0];
 
 $("#updated").textContent = UPDATED;
 
@@ -312,7 +317,7 @@ $("#people").innerHTML = ["brent","jake"].map(p=>{
   return `<div class="pchip" data-p="${p}">
     <div class="n">${av(p,24)}${P[p].name}</div>
     <div class="v">${money(o)}</div>
-    <div class="s">utilities owed · rent all paid ✓</div>
+    <div class="s">utilities owed · ${latestMonth.name} rent ${latestMonth.rent[p]?"paid ✓":"not confirmed"}</div>
     <div class="bar"><div style="background:${P[p].hex}" data-w="${pct}"></div></div>
     <div class="s" style="margin-top:6px">${Math.round(pct)}% of utilities paid back</div>
   </div>`;
@@ -322,7 +327,8 @@ function renderSummary(){
   const f=document.body.dataset.focus;
   const amt = f==="all" ? r2(owedTotal("brent")+owedTotal("jake")) : owedTotal(f);
   $("#sumLabel").textContent = f==="all" ? "Still owed to Austen" : `${P[f].name}, you owe Austen`;
-  $("#sumSub").textContent = f==="all" ? "Utilities only. Everyone's rent is paid through November." : "Utilities only. Your rent is paid through November.";
+  const rentOK = f==="all" ? ["brent","jake"].every(p=>latestMonth.rent[p]) : latestMonth.rent[f];
+  $("#sumSub").textContent = `Utilities only. ${latestMonth.name} rent ${rentOK?"paid.":"not fully confirmed; see month details."}`;
   countUp($("#sumNum"), amt);
 }
 
@@ -338,7 +344,7 @@ $("#splits").innerHTML =
 /* ---------- month cards ---------- */
 $("#months").innerHTML = MONTHS.map(m=>{
   const due = r2(["brent","jake"].reduce((a,p)=>a+monthFor(m,p).owe,0));
-  const charges = [`<span class="charge"><span class="ic">${KIND.rent.ic}</span>Rent <b>${money(RENT_TOTAL,0)}</b></span>`]
+  const charges = [`<span class="charge"><span class="ic">${KIND.rent.ic}</span>Rent <b>${money(RENT_TOTAL,0)}</b>${m.landlordPaid?` · landlord paid ${m.landlordPaid}`:""}</span>`]
     .concat(m.bills.map(b=>`<span class="charge"><span class="ic">${KIND[b.kind].ic}</span>${KIND[b.kind].name} <b>${money(b.amt)}</b></span>`)).join("");
   const blocks = ["brent","jake"].map(p=>{
     const x=monthFor(m,p);
@@ -348,7 +354,7 @@ $("#months").innerHTML = MONTHS.map(m=>{
       : `<div class="line"><div class="ic">🏠</div><div class="what">Rent<small>${RENT_NOTE[p]||"Monthly share"}</small></div>
            <div class="right"><div class="amt">${money(RENT[p],0)}</div>${m.rent[p]?`<div class="tag ok">${CHECK} Paid ${m.rent[p]}</div>`:`<div class="tag due">${CLOCK} Due</div>`}</div></div>`;
     const utilLines = x.utils.map(u=>`<div class="line"><div class="ic">${KIND[u.kind].ic}</div>
-        <div class="what">${KIND[u.kind].name}<small>⅓ of ${money(u.amt)} · billed ${u.on}</small></div>
+        <div class="what">${KIND[u.kind].name}<small>⅓ of ${money(u.amt)} · ${u.on}${u.sourceStatus?` · ${u.sourceStatus}`:""}</small></div>
         <div class="right"><div class="amt">${money(u.s)}</div>${u.when?`<div class="tag ok">${CHECK} Paid ${u.when}</div>`:`<div class="tag due">${CLOCK} Due</div>`}</div></div>`).join("");
     return `<div class="pblock" data-p="${p}">
       <div class="ptop"><div class="who">${av(p,26)}${P[p].name}</div>
@@ -380,7 +386,7 @@ $("#upcoming").innerHTML = UPCOMING.map(u=>`<div class="card up rv"><div class="
 /* ---------- pay ---------- */
 $("#paybox").innerHTML = ["brent","jake"].map(p=>{
   const o=owedTotal(p);
-  return `<div class="payrow" data-p="${p}"><div class="n">${av(p,34)}<div>${P[p].name}<div class="memo">memo: Utilities thru Nov 🏡</div></div></div>
+  return `<div class="payrow" data-p="${p}"><div class="n">${av(p,34)}<div>${P[p].name}<div class="memo">memo: Utilities thru ${latestMonth.name} 🏡</div></div></div>
     <div class="a">${o>0?money(o):"✓"}</div></div>`;
 }).join("");
 
