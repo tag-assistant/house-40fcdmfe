@@ -241,7 +241,7 @@
 </div>
 
 <script>
-const UPDATED = "Dec 18, 2026";
+const UPDATED = "Dec 19, 2026";
 const P = {
   austen:{name:"Austen", hex:"#a78bfa"},
   brent:{name:"Brent", hex:"#fb923c"},
@@ -260,8 +260,8 @@ const KIND = {
 const MONTHS = [
   { key:"dec", name:"December", year:2026, current:true, landlordPaid:"Dec 18",
     rent:{ brent:"Dec 16", jake:"Dec 2" },
-    bills:[ {kind:"city", amt:248.59, on:"Dec 16", sourceStatus:"AutoPay approved; card posting pending", paid:{}},
-            {kind:"gas", amt:131.54, on:"Dec 17", sourceStatus:"Payment accepted by PSE", paid:{}} ] },
+    bills:[ {kind:"city", amt:248.59, on:"Dec 16", sourceStatus:"AutoPay approved; card charge posted", paid:{}},
+            {kind:"gas", amt:131.54, on:"Dec 17", sourceStatus:"Payment accepted by PSE; card charge posted Dec 18", paid:{}} ] },
   { key:"nov", name:"November", year:2026,
     rent:{ brent:"Nov 20", jake:"Nov 1" },
     bills:[ {kind:"gas", amt:80.18, on:"Nov 19", paid:{}},
