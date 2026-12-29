@@ -241,7 +241,7 @@
 </div>
 
 <script>
-const UPDATED = "Dec 24, 2026";
+const UPDATED = "Dec 29, 2026";
 const P = {
   austen:{name:"Austen", hex:"#a78bfa"},
   brent:{name:"Brent", hex:"#fb923c"},
@@ -261,7 +261,8 @@ const MONTHS = [
   { key:"dec", name:"December", year:2026, current:true, landlordPaid:"Dec 18",
     rent:{ brent:"Dec 16", jake:"Dec 2" },
     bills:[ {kind:"city", amt:248.59, on:"Dec 16", sourceStatus:"AutoPay approved; card charge posted", paid:{}},
-            {kind:"gas", amt:131.54, on:"Dec 17", sourceStatus:"Payment accepted by PSE; card charge posted Dec 18", paid:{}} ] },
+            {kind:"gas", amt:131.54, on:"Dec 17", sourceStatus:"Payment accepted by PSE; card charge posted Dec 18", paid:{}},
+            {kind:"net", amt:70.00, on:"Dec 29", sourceStatus:"Payment confirmed by Quantum Fiber; bank posting not yet verified", paid:{}} ] },
   { key:"nov", name:"November", year:2026,
     rent:{ brent:"Nov 20", jake:"Nov 1" },
     bills:[ {kind:"gas", amt:80.18, on:"Nov 19", paid:{}},
@@ -285,7 +286,6 @@ const MONTHS = [
     bills:[ {kind:"net", amt:70.00, on:"Jul 31", paid:{brent:"Aug 26", jake:"Sep 2"}} ] }
 ];
 const UPCOMING = [
-  {kind:"net", what:"Internet · December", when:"AutoPay scheduled Dec 29 · not yet included", amt:"$70.00 est."},
   {kind:"gas", what:"Next gas bill", when:"January · awaiting bill", amt:"TBD"},
   {kind:"city", what:"Next city utility bill", when:"February · estimated billing cycle", amt:"TBD"}
 ];
