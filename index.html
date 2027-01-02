@@ -241,7 +241,7 @@
 </div>
 
 <script>
-const UPDATED = "Dec 30, 2026";
+const UPDATED = "Jan 1, 2027";
 const P = {
   austen:{name:"Austen", hex:"#a78bfa"},
   brent:{name:"Brent", hex:"#fb923c"},
@@ -258,7 +258,9 @@ const KIND = {
 };
 /* Each month: rent status per person + utility bills Austen paid that month. paid = date roommate paid their share. */
 const MONTHS = [
-  { key:"dec", name:"December", year:2026, current:true, landlordPaid:"Dec 18",
+  { key:"2027-01", name:"January", year:2027, current:true,
+    rent:{ jake:"Jan 1" }, bills:[] },
+  { key:"dec", name:"December", year:2026, landlordPaid:"Dec 18",
     rent:{ brent:"Dec 16", jake:"Dec 2" },
     bills:[ {kind:"city", amt:248.59, on:"Dec 16", sourceStatus:"AutoPay approved; card charge posted", paid:{}},
             {kind:"gas", amt:131.54, on:"Dec 17", sourceStatus:"Payment accepted by PSE; card charge posted Dec 18", paid:{}},
@@ -308,6 +310,7 @@ function monthFor(m,p){
 const owedTotal = p=>r2(MONTHS.reduce((a,m)=>a+monthFor(m,p).owe,0));
 const utilAll   = p=>r2(MONTHS.reduce((a,m)=>a+monthFor(m,p).utilShare,0));
 const latestMonth = MONTHS[0];
+const latestUtilityMonth = MONTHS.find(m=>m.bills.length);
 
 $("#updated").textContent = UPDATED;
 
@@ -352,13 +355,13 @@ $("#months").innerHTML = MONTHS.map(m=>{
       ? `<div class="line"><div class="ic">🏠</div><div class="what">Rent<small>Covered by move-in payment in June</small></div>
            <div class="right"><div class="amt">${money(RENT[p],0)}</div><div class="tag ok">${CHECK} Paid</div></div></div>`
       : `<div class="line"><div class="ic">🏠</div><div class="what">Rent<small>${RENT_NOTE[p]||"Monthly share"}</small></div>
-           <div class="right"><div class="amt">${money(RENT[p],0)}</div>${m.rent[p]?`<div class="tag ok">${CHECK} Paid ${m.rent[p]}</div>`:`<div class="tag due">${CLOCK} Due</div>`}</div></div>`;
+           <div class="right"><div class="amt">${money(RENT[p],0)}</div>${m.rent[p]?`<div class="tag ok">${CHECK} Paid ${m.rent[p]}</div>`:`<div class="tag due">${CLOCK} Not confirmed</div>`}</div></div>`;
     const utilLines = x.utils.map(u=>`<div class="line"><div class="ic">${KIND[u.kind].ic}</div>
         <div class="what">${KIND[u.kind].name}<small>⅓ of ${money(u.amt)} · ${u.on}${u.sourceStatus?` · ${u.sourceStatus}`:""}</small></div>
         <div class="right"><div class="amt">${money(u.s)}</div>${u.when?`<div class="tag ok">${CHECK} Paid ${u.when}</div>`:`<div class="tag due">${CLOCK} Due</div>`}</div></div>`).join("");
     return `<div class="pblock" data-p="${p}">
       <div class="ptop"><div class="who">${av(p,26)}${P[p].name}</div>
-        <div class="tot ${x.owe>0?"owe":""}">${x.owe>0?"Still owes":"All paid"}<b>${x.owe>0?money(x.owe):"✓ "+money(x.total)}</b></div></div>
+        <div class="tot ${x.owe>0?"owe":""}">${x.owe>0?"Utilities owed":!m.rent[p]?"Rent not confirmed":m.bills.length?"All paid":"Rent paid"}<b>${x.owe>0?money(x.owe):m.rent[p]?"✓ "+money(x.total):""}</b></div></div>
       ${rentLine}${utilLines}</div>`;
   }).join("");
   return `<article class="card month rv ${m.current?"current":""}">
@@ -374,8 +377,9 @@ function renderStatuses(){
   document.querySelectorAll(".status[data-m]").forEach(el=>{
     const m=MONTHS.find(x=>x.key===el.dataset.m);
     const due = f==="all" ? r2(["brent","jake"].reduce((a,p)=>a+monthFor(m,p).owe,0)) : monthFor(m,f).owe;
-    el.className = "status "+(due>0?"due":"ok");
-    el.innerHTML = due>0 ? `${CLOCK} ${money(due)} due` : `${CHECK} Settled`;
+    const rentOK = f==="all" ? ["brent","jake"].every(p=>m.rent[p]) : m.rent[f];
+    el.className = "status "+(due>0||!rentOK?"due":"ok");
+    el.innerHTML = due>0 ? `${CLOCK} ${money(due)} due` : !rentOK ? `${CLOCK} Rent not fully confirmed` : !m.bills.length ? `${CHECK} Rent paid` : `${CHECK} Settled`;
   });
 }
 
@@ -386,7 +390,7 @@ $("#upcoming").innerHTML = UPCOMING.map(u=>`<div class="card up rv"><div class="
 /* ---------- pay ---------- */
 $("#paybox").innerHTML = ["brent","jake"].map(p=>{
   const o=owedTotal(p);
-  return `<div class="payrow" data-p="${p}"><div class="n">${av(p,34)}<div>${P[p].name}<div class="memo">memo: Utilities thru ${latestMonth.name} 🏡</div></div></div>
+  return `<div class="payrow" data-p="${p}"><div class="n">${av(p,34)}<div>${P[p].name}<div class="memo">memo: Utilities thru ${latestUtilityMonth.name} 🏡</div></div></div>
     <div class="a">${o>0?money(o):"✓"}</div></div>`;
 }).join("");
 
